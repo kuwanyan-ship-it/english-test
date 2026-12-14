@@ -1,0 +1,1407 @@
+<!DOCTYPE html>
+<html lang="ja" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ENG-METRICS | 大学受験英語 基礎学力アダプティブ診断</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- Google Fonts: Inter & Noto Sans JP -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Noto+Sans+JP:wght@400;500;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans JP', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            navy: {
+              950: '#060B16',
+              900: '#0B1120',
+              800: '#131C31',
+              700: '#1E293B',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #060B16;
+      color: #F1F5F9;
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(16, 185, 129, 0.08), transparent 35%),
+        radial-gradient(circle at 85% 90%, rgba(6, 182, 212, 0.08), transparent 35%);
+      min-height: 100vh;
+    }
+    .glass-card {
+      background: rgba(19, 28, 49, 0.78);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+    }
+    .fade-in {
+      animation: fadeIn 0.35s ease-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .feedback-pop {
+      animation: popIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.92); }
+      to { opacity: 1; transform: scale(1); }
+    }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
+
+  <!-- メインコンテナ -->
+  <div class="max-w-4xl mx-auto px-4 py-6 sm:py-10 min-h-screen flex flex-col">
+
+    <!-- 共通ヘッダー -->
+    <header class="flex items-center justify-between mb-6 sm:mb-8 gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-400 to-cyan-500 flex items-center justify-center shadow-lg shadow-emerald-500/20 shrink-0">
+          <svg class="w-5 h-5 text-navy-950" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" />
+          </svg>
+        </div>
+        <div>
+          <div class="text-sm font-extrabold tracking-wider text-white">ENG-METRICS</div>
+          <div class="text-[11px] font-mono text-cyan-400 tracking-widest uppercase">Adaptive Diagnostic v1.1</div>
+        </div>
+      </div>
+
+      <!-- GAS接続ステータス -->
+      <div id="gas-status-badge" class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-navy-800/80 border border-slate-700/60 text-xs text-slate-300">
+        <span id="gas-status-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+        <span id="gas-status-text">問題データ同期中...</span>
+      </div>
+    </header>
+
+    <!-- ======================== 1. スタート画面 ======================== -->
+    <main id="screen-start" class="flex-1 flex flex-col justify-center fade-in">
+      <div class="glass-card rounded-3xl p-6 sm:p-10 shadow-2xl">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-semibold tracking-wide mb-5">
+          <span>大学受験英語 基礎学力チェック</span>
+        </div>
+
+        <h1 class="text-2xl sm:text-4xl font-extrabold text-white leading-tight mb-4">
+          感覚ではなく、<span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-cyan-400">データ</span>で<br class="hidden sm:inline" />
+          あなたの英語の「穴」を特定する。
+        </h1>
+
+        <p class="text-slate-300 text-sm sm:text-base leading-relaxed mb-7">
+          本診断は、解答の正誤に応じて出題難易度がリアルタイムに変化する<strong class="text-white">アダプティブ方式</strong>を採用しています。
+          英語の基礎を構成する「単語」「文法」「文構造」の3領域と「処理スピード」を同時計測し、志望校合格に向けた最優先のボトルネックを可視化します。
+        </p>
+
+        <!-- テスト仕様サマリー -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 mb-7">
+          <div class="rounded-2xl bg-navy-900/80 border border-slate-800 p-4">
+            <div class="text-xs font-mono text-cyan-400 mb-1">01 / ADAPTIVE</div>
+            <div class="text-sm font-bold text-white mb-1">難易度リアルタイム変動</div>
+            <p class="text-xs text-slate-400 leading-relaxed">各カテゴリLv.3から開始。正解でLv UP、不正解でLv DOWNし正確な限界値を特定。</p>
+          </div>
+          <div class="rounded-2xl bg-navy-900/80 border border-slate-800 p-4">
+            <div class="text-xs font-mono text-emerald-400 mb-1">02 / BIG 3 METRICS</div>
+            <div class="text-sm font-bold text-white mb-1">3領域 × 各4問（計12問）</div>
+            <p class="text-xs text-slate-400 leading-relaxed">単語・文法・文構造（SVOC精読）をバランスよく測定。所要時間は約2〜3分。</p>
+          </div>
+          <div class="rounded-2xl bg-navy-900/80 border border-slate-800 p-4">
+            <div class="text-xs font-mono text-cyan-400 mb-1">03 / RESPONSE TIME</div>
+            <div class="text-sm font-bold text-white mb-1">即答力・処理速度を計測</div>
+            <p class="text-xs text-slate-400 leading-relaxed">1問ごとの回答秒数を自動計測。長文読解で「実戦的に使えるか」まで診断。</p>
+          </div>
+        </div>
+
+        <!-- 受験者名入力（任意） -->
+        <div class="mb-6 max-w-md">
+          <label for="input-username" class="block text-xs font-bold text-slate-300 mb-2">
+            お名前 / ニックネーム <span class="text-slate-500 font-normal">（任意・診断結果と学習ログに記録されます）</span>
+          </label>
+          <input
+            id="input-username"
+            type="text"
+            maxlength="30"
+            placeholder="例：たろう / 高3理系"
+            class="w-full px-4 py-3 rounded-xl bg-navy-900/90 border border-slate-700/80 focus:border-cyan-400 focus:outline-none text-sm text-white placeholder-slate-500 transition-colors"
+          />
+        </div>
+
+        <button id="btn-start" disabled class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 disabled:opacity-50 disabled:cursor-not-allowed text-navy-950 font-extrabold text-base sm:text-lg shadow-lg shadow-emerald-500/25 transition-all active:scale-[0.98] flex items-center justify-center gap-2">
+          <span id="btn-start-label">問題データを読み込み中...</span>
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+          </svg>
+        </button>
+        <p id="load-fallback-note" class="hidden mt-3 text-xs text-amber-300/90"></p>
+      </div>
+    </main>
+
+    <!-- ======================== 2. テスト実施画面 ======================== -->
+    <main id="screen-quiz" class="hidden flex-1 flex flex-col justify-center">
+      <!-- ステータスバー -->
+      <div class="mb-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+          <div class="flex items-center gap-2.5">
+            <span id="badge-category" class="px-3 py-1 rounded-lg bg-cyan-500/15 border border-cyan-500/30 text-cyan-300 text-xs font-bold tracking-wide">
+              単語
+            </span>
+            <span id="badge-level" class="px-3 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-mono font-bold">
+              Lv.3
+            </span>
+          </div>
+
+          <div class="flex items-center gap-4">
+            <!-- リアルタイムタイマー -->
+            <div class="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-navy-800 border border-slate-700/70">
+              <svg class="w-3.5 h-3.5 text-cyan-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              <span id="timer-display" class="font-mono text-sm font-bold text-white tabular-nums">0.0s</span>
+            </div>
+            <!-- 進捗数値 -->
+            <div class="font-mono text-xs sm:text-sm text-slate-400">
+              Q <span id="progress-current" class="text-white font-bold">1</span> / 12
+            </div>
+          </div>
+        </div>
+
+        <!-- プログレスバー -->
+        <div class="w-full h-2 rounded-full bg-navy-800 overflow-hidden">
+          <div id="progress-bar" class="h-full bg-gradient-to-r from-emerald-400 to-cyan-400 rounded-full transition-all duration-300" style="width: 8.33%;"></div>
+        </div>
+      </div>
+
+      <!-- 問題カード -->
+      <div class="relative glass-card rounded-3xl p-5 sm:p-8 shadow-2xl">
+        <!-- 回答フィードバックオーバーレイ -->
+        <div id="feedback-overlay" class="hidden absolute inset-0 z-20 rounded-3xl bg-navy-950/85 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center">
+          <div id="feedback-box" class="feedback-pop flex flex-col items-center">
+            <div id="feedback-icon" class="w-16 h-16 rounded-2xl flex items-center justify-center mb-3"></div>
+            <div id="feedback-status" class="text-2xl font-extrabold tracking-wide mb-1"></div>
+            <div id="feedback-level-change" class="font-mono text-sm font-bold px-3 py-1 rounded-full"></div>
+          </div>
+        </div>
+
+        <!-- 指示文 -->
+        <div id="question-instruction" class="text-xs sm:text-sm font-semibold text-cyan-400 mb-3"></div>
+
+        <!-- 問題文 -->
+        <div id="question-prompt" class="text-lg sm:text-2xl font-bold text-white leading-relaxed mb-7 tracking-normal"></div>
+
+        <!-- 選択肢リスト -->
+        <div id="choices-container" class="grid grid-cols-1 gap-3"></div>
+      </div>
+    </main>
+
+    <!-- ======================== 3. 診断結果ダッシュボード画面 ======================== -->
+    <main id="screen-result" class="hidden flex-1 space-y-6 fade-in pb-10">
+
+      <!-- 1. 総合評価ヘッダーカード -->
+      <section class="glass-card rounded-3xl p-6 sm:p-8 shadow-2xl">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div class="text-xs font-mono text-cyan-400 tracking-widest uppercase">Diagnostic Report</div>
+          <div class="flex items-center gap-2">
+            <span id="save-status-badge" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-navy-800 border border-slate-700 text-slate-300">
+              ログ保存中...
+            </span>
+            <button id="btn-resend-log" class="hidden px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-500/20 border border-amber-400/40 text-amber-300 hover:bg-amber-500/30 transition-colors">
+              再送信
+            </button>
+          </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+          <div>
+            <h2 id="result-title" class="text-2xl sm:text-3xl font-extrabold text-white mb-2">英語基礎力 診断結果</h2>
+            <p id="result-summary-text" class="text-sm text-slate-300 leading-relaxed max-w-xl"></p>
+          </div>
+
+          <div class="flex items-center gap-5 bg-navy-900/90 border border-slate-800 rounded-2xl p-4 sm:px-6 sm:py-4 self-start sm:self-auto">
+            <div class="text-center">
+              <div class="text-[11px] font-mono text-slate-400 uppercase mb-0.5">RANK</div>
+              <div id="result-rank" class="text-4xl sm:text-5xl font-black font-mono leading-none">A</div>
+            </div>
+            <div class="h-12 w-px bg-slate-800"></div>
+            <div>
+              <div class="text-[11px] font-mono text-slate-400 uppercase mb-0.5">TOTAL SCORE</div>
+              <div class="flex items-baseline gap-1">
+                <span id="result-score" class="text-3xl sm:text-4xl font-extrabold font-mono text-white">82</span>
+                <span class="text-sm font-mono text-slate-400">/ 100</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Chart.js 2グラフエリア -->
+      <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="glass-card rounded-3xl p-5 sm:p-6">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="text-base font-bold text-white">基礎力4軸バランス</h3>
+              <p class="text-xs text-slate-400">単語・文法・文構造・処理スピード（5段階評価）</p>
+            </div>
+            <span class="text-[11px] font-mono text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-1 rounded-lg">RADAR</span>
+          </div>
+          <div class="relative h-64 sm:h-72 w-full">
+            <canvas id="chart-radar"></canvas>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-3xl p-5 sm:p-6">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="text-base font-bold text-white">アダプティブ難易度推移</h3>
+              <p class="text-xs text-slate-400">全12問のレベル遷移（緑: 正解 / 赤: 不正解）</p>
+            </div>
+            <span class="text-[11px] font-mono text-cyan-400 bg-cyan-500/10 border border-cyan-500/20 px-2.5 py-1 rounded-lg">TRAJECTORY</span>
+          </div>
+          <div class="relative h-64 sm:h-72 w-full">
+            <canvas id="chart-trajectory"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. カテゴリ別データカード -->
+      <section class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="glass-card rounded-2xl p-5 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-sm font-bold text-white">単語 (Vocabulary)</span>
+              <span id="card-vocab-lv" class="font-mono text-sm font-bold text-emerald-400">Lv.3.5</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2 mb-3">
+              <div class="rounded-xl bg-navy-900/80 p-2.5 border border-slate-800/80">
+                <div class="text-[11px] text-slate-400">正答率</div>
+                <div id="card-vocab-acc" class="font-mono text-lg font-bold text-white">75%</div>
+              </div>
+              <div class="rounded-xl bg-navy-900/80 p-2.5 border border-slate-800/80">
+                <div class="text-[11px] text-slate-400">平均回答時間</div>
+                <div id="card-vocab-time" class="font-mono text-lg font-bold text-white">2.4s</div>
+              </div>
+            </div>
+          </div>
+          <div class="rounded-xl bg-emerald-500/10 border border-emerald-500/30 p-3 flex items-center justify-between">
+            <div>
+              <div class="text-[11px] font-bold text-emerald-300">即答率（2.5秒以内正答）</div>
+              <div class="text-[10px] text-emerald-200/70">長文で実戦的に使える語彙力</div>
+            </div>
+            <div id="card-vocab-instant" class="font-mono text-xl font-extrabold text-emerald-400">50%</div>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-5 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-sm font-bold text-white">文法 (Grammar)</span>
+              <span id="card-grammar-lv" class="font-mono text-sm font-bold text-cyan-400">Lv.3.5</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2 mb-3">
+              <div class="rounded-xl bg-navy-900/80 p-2.5 border border-slate-800/80">
+                <div class="text-[11px] text-slate-400">正答率</div>
+                <div id="card-grammar-acc" class="font-mono text-lg font-bold text-white">75%</div>
+              </div>
+              <div class="rounded-xl bg-navy-900/80 p-2.5 border border-slate-800/80">
+                <div class="text-[11px] text-slate-400">平均回答時間</div>
+                <div id="card-grammar-time" class="font-mono text-lg font-bold text-white">5.2s</div>
+              </div>
+            </div>
+          </div>
+          <div class="rounded-xl bg-navy-900/60 border border-slate-800 p-3 text-xs text-slate-300">
+            <span class="text-cyan-400 font-semibold">評価指標:</span> ルールの正確な運用と例外処理スピード
+          </div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-5 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-sm font-bold text-white">文構造 (Structure)</span>
+              <span id="card-structure-lv" class="font-mono text-sm font-bold text-cyan-400">Lv.3.5</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2 mb-3">
+              <div class="rounded-xl bg-navy-900/80 p-2.5 border border-slate-800/80">
+                <div class="text-[11px] text-slate-400">正答率</div>
+                <div id="card-structure-acc" class="font-mono text-lg font-bold text-white">75%</div>
+              </div>
+              <div class="rounded-xl bg-navy-900/80 p-2.5 border border-slate-800/80">
+                <div class="text-[11px] text-slate-400">平均回答時間</div>
+                <div id="card-structure-time" class="font-mono text-lg font-bold text-white">8.4s</div>
+              </div>
+            </div>
+          </div>
+          <div class="rounded-xl bg-navy-900/60 border border-slate-800 p-3 text-xs text-slate-300">
+            <span class="text-cyan-400 font-semibold">評価指標:</span> SVOC把握・修飾関係・複文の精読力
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. ボトルネック自動診断レポート -->
+      <section class="glass-card rounded-3xl p-6 sm:p-8 border-l-4 border-l-emerald-400">
+        <div class="flex items-center gap-2 mb-3">
+          <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 3.104v5.714a2.25 2.25 0 01-.659 1.591L5 14.5M9.75 3.104c-.251.023-.501.05-.75.082m.75-.082a24.301 24.301 0 014.5 0m0 0v5.714c0 .597.237 1.17.659 1.591L19.8 15.3M14.25 3.104c.251.023.501.05.75.082M19.8 15.3l-1.57.393A9.065 9.065 0 0112 15a9.065 9.065 0 00-6.23-.693L5 14.5m14.8.8l1.402 1.402c1.232 1.232.65 3.318-1.067 3.611A48.309 48.309 0 0112 21c-2.773 0-5.491-.235-8.135-.687-1.718-.293-2.3-2.379-1.067-3.61L5 14.5" />
+          </svg>
+          <h3 class="text-lg font-extrabold text-white">ボトルネック自動診断レポート</h3>
+        </div>
+
+        <div id="bottleneck-badge" class="inline-block px-3 py-1 rounded-lg bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs font-bold mb-3">
+          最優先課題：—
+        </div>
+
+        <p id="bottleneck-analysis" class="text-sm sm:text-base text-slate-200 leading-relaxed mb-4"></p>
+
+        <div class="rounded-2xl bg-navy-900/80 border border-slate-800 p-4">
+          <div class="text-xs font-mono font-bold text-emerald-400 uppercase tracking-wider mb-2">Recommended Action Plan</div>
+          <ul id="bottleneck-actions" class="space-y-2 text-sm text-slate-300 list-disc list-inside"></ul>
+        </div>
+      </section>
+
+      <!-- 5. 次のアクション導線（CTAボタン群） -->
+      <section class="glass-card rounded-3xl p-6 sm:p-8 border border-cyan-500/25">
+        <div class="mb-5">
+          <div class="text-xs font-mono text-emerald-400 uppercase tracking-widest mb-1">Next Step</div>
+          <h3 class="text-lg font-extrabold text-white">診断データをもとに最短ルートで対策する</h3>
+          <p class="text-xs sm:text-sm text-slate-400 mt-1">
+            特定されたボトルネックに合わせた学習設計・個別指導・保護者さまへの共有が可能です。
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <a id="cta-plan" href="#" target="_blank" rel="noopener"
+             class="p-4 rounded-2xl bg-gradient-to-br from-emerald-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 text-navy-950 font-extrabold transition-all active:scale-[0.98] flex flex-col justify-between gap-2 shadow-lg shadow-emerald-500/20">
+            <span class="text-[11px] font-mono uppercase tracking-wider opacity-80">COURSE</span>
+            <span class="text-sm sm:text-base leading-snug">学習プランコースを見る</span>
+            <span class="text-xs font-bold opacity-85">弱点別カリキュラム提案 →</span>
+          </a>
+
+          <a id="cta-tutor" href="#" target="_blank" rel="noopener"
+             class="p-4 rounded-2xl bg-navy-900/90 hover:bg-navy-800 border border-cyan-500/40 text-white font-bold transition-all active:scale-[0.98] flex flex-col justify-between gap-2">
+            <span class="text-[11px] font-mono text-cyan-400 uppercase tracking-wider">1-ON-1 COACHING</span>
+            <span class="text-sm sm:text-base leading-snug">オンライン家庭教師に相談</span>
+            <span class="text-xs text-slate-400">診断結果をもとに無料面談 →</span>
+          </a>
+
+          <button id="btn-share-parent" type="button"
+             class="text-left p-4 rounded-2xl bg-navy-900/90 hover:bg-navy-800 border border-emerald-500/40 text-white font-bold transition-all active:scale-[0.98] flex flex-col justify-between gap-2">
+            <span class="text-[11px] font-mono text-emerald-400 uppercase tracking-wider">SHARE REPORT</span>
+            <span class="text-sm sm:text-base leading-snug">保護者へ結果を共有する</span>
+            <span class="text-xs text-slate-400">LINE・メール用テキスト作成 →</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- 6. 回答振り返り・講師用CSV出力 & リトライ -->
+      <section class="glass-card rounded-3xl p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
+          <div>
+            <h3 class="text-sm font-bold text-white">解答ログ詳細・講師用データ出力（CSV）</h3>
+            <p class="text-xs text-slate-400">全12問の回答ログを確認・コピーできます（スプレッドシートにも自動保存されます）。</p>
+          </div>
+          <button id="btn-copy-csv" class="px-5 py-3 rounded-xl bg-navy-800 hover:bg-navy-700 border border-cyan-500/40 text-cyan-300 text-sm font-bold transition-all active:scale-[0.98] flex items-center justify-center gap-2 shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.666 3.888A2.25 2.25 0 0013.5 2.25h-3c-1.03 0-1.9.693-2.166 1.638m7.332 0c.055.194.084.4.084.612v0a.75.75 0 01-.75.75H9a.75.75 0 01-.75-.75v0c0-.212.03-.418.084-.612m7.332 0c.646.049 1.288.11 1.927.184 1.1.128 1.907 1.077 1.907 2.185V19.5a2.25 2.25 0 01-2.25 2.25H6.75A2.25 2.25 0 014.5 19.5V6.257c0-1.108.806-2.057 1.907-2.185a48.208 48.208 0 011.927-.184" />
+            </svg>
+            <span id="btn-copy-csv-text">CSVをクリップボードにコピー</span>
+          </button>
+        </div>
+
+        <!-- ログテーブルプレビュー -->
+        <div class="overflow-x-auto rounded-xl border border-slate-800 bg-navy-950/60">
+          <table class="w-full text-left text-xs font-mono">
+            <thead class="bg-navy-900 text-slate-400 border-b border-slate-800">
+              <tr>
+                <th class="px-3 py-2.5">Q</th>
+                <th class="px-3 py-2.5">カテゴリ</th>
+                <th class="px-3 py-2.5">単元タグ</th>
+                <th class="px-3 py-2.5">難易度</th>
+                <th class="px-3 py-2.5">正誤</th>
+                <th class="px-3 py-2.5 text-right">回答時間</th>
+              </tr>
+            </thead>
+            <tbody id="log-table-body" class="divide-y divide-slate-800/70 text-slate-300"></tbody>
+          </table>
+        </div>
+
+        <div class="mt-6 pt-6 border-t border-slate-800 flex justify-center">
+          <button id="btn-retry" class="w-full sm:w-auto px-8 py-3.5 rounded-2xl bg-navy-800 hover:bg-navy-700 border border-slate-600 text-white font-extrabold text-sm sm:text-base transition-all active:scale-[0.98] flex items-center justify-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
+            </svg>
+            <span>もう一度診断する</span>
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- フッター -->
+    <footer class="mt-8 text-center text-[11px] text-slate-500 font-mono">
+      ENG-METRICS Adaptive Diagnostic &mdash; Built for Data-Driven English Coaching
+    </footer>
+  </div>
+
+  <!-- トースト通知 -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-xl bg-emerald-500 text-navy-950 font-bold text-sm shadow-xl opacity-0 pointer-events-none transition-all duration-300 text-center max-w-[90vw]">
+    コピーしました
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * 0. アプリ設定（URL差し替えエリア）
+     * =========================================================================
+     */
+    const APP_CONFIG = {
+      GAS_URL: 'https://script.google.com/macros/s/AKfycbz6d1XM4Nm3jol2i8DR3mgT4MrtRkeGlAnorC3WepEHy-wPyR3Hsl9khDibAwXzXLpsZw/exec',
+      CTA_PLAN_URL: 'https://line.me/R/ti/p/@397sgjul',   // 学習プランコースのURLに書き換え
+      CTA_TUTOR_URL: 'https://line.me/R/ti/p/@397sgjul', // オンライン家庭教師のURLに書き換え
+      QUESTIONS_PER_CATEGORY: 4,
+    };
+
+    /**
+     * =========================================================================
+     * 1. フォールバック用内蔵問題バンク（GAS通信障害時の保険）
+     * =========================================================================
+     */
+    const FALLBACK_QUESTION_BANK = {
+      vocab: {
+        1: [
+          { id: 'v1_1', tag: '基礎動詞', instruction: '次の英単語の最も適切な意味を選んでください。', prompt: 'provide', choices: ['提供する', '予防する', '約束する', '証明する'], answer: 0, explanation: '' },
+          { id: 'v1_2', tag: '基礎動詞', instruction: '次の英単語の最も適切な意味を選んでください。', prompt: 'require', choices: ['修理する', '必要とする', '引退する', '獲得する'], answer: 1, explanation: '' },
+          { id: 'v1_3', tag: '基礎動詞', instruction: '次の英単語の最も適切な意味を選んでください。', prompt: 'improve', choices: ['輸入する', '感銘を与える', '改善する', '含む'], answer: 2, explanation: '' }
+        ],
+        2: [
+          { id: 'v2_1', tag: '重要形容詞', instruction: '次の英単語の最も適切な意味を選んでください。', prompt: 'significant', choices: ['重要な・かなりの', '人工的な', '十分な', '特定の'], answer: 0, explanation: '' },
+          { id: 'v2_2', tag: '重要動詞', instruction: '次の英単語の最も適切な意味を選んでください。', prompt: 'maintain', choices: ['含んでいる', '維持する', '達成する', '獲得する'], answer: 1, explanation: '' },
+          { id: 'v2_3', tag: '重要名詞', instruction: '次の英単語の最も適切な意味を選んでください。', prompt: 'consequence', choices: ['連続', '結果', '意識', '確信'], answer: 1, explanation: '' }
+        ],
+        3: [
+          { id: 'v3_1', tag: '頻出形容詞', instruction: '次の英単語の最も適切な意味を選んでください。', prompt: 'inevitable', choices: ['目に見えない', '避けられない', '信じられない', '無関心の'], answer: 1, explanation: '' },
+          { id: 'v3_2', tag: '頻出形容詞', instruction: '次の英単語の最も適切な意味を選んでください。', prompt: 'comprehensive', choices: ['競争的な', '包括的な', '強制的な', '補償的な'], answer: 1, explanation: '' },
+          { id: 'v3_3', tag: '頻出動詞', instruction: '次の英単語の最も適切な意味を選んでください。', prompt: 'substitute', choices: ['構成する', '設立する', '代用する', '寄付する'], answer: 2, explanation: '' }
+        ],
+        4: [
+          { id: 'v4_1', tag: '難関形容詞', instruction: '次の英単語の最も適切な意味を選んでください。', prompt: 'ambiguous', choices: ['野心的な', '曖昧な', '匿名な', '熱心な'], answer: 1, explanation: '' },
+          { id: 'v4_2', tag: '難関動詞', instruction: '次の英単語の最も適切な意味を選んでください。', prompt: 'deteriorate', choices: ['決定する', '悪化する', '装飾する', '実証する'], answer: 1, explanation: '' },
+          { id: 'v4_3', tag: '難関形容詞', instruction: '次の英単語の最も適切な意味を選んでください。', prompt: 'unanimous', choices: ['満場一致の', '類のない', '無意識の', '不確実な'], answer: 0, explanation: '' }
+        ],
+        5: [
+          { id: 'v5_1', tag: '最難関語彙', instruction: '次の英単語の最も適切な意味を選んでください。', prompt: 'ubiquitous', choices: ['至る所にある', '極めて稀な', '疑わしい', '頑固な'], answer: 0, explanation: '' },
+          { id: 'v5_2', tag: '最難関語彙', instruction: '次の英単語の最も適切な意味を選んでください。', prompt: 'ephemeral', choices: ['永遠の', 'はかない・一時的な', '倫理的な', '効果的な'], answer: 1, explanation: '' },
+          { id: 'v5_3', tag: '最難関語彙', instruction: '次の英単語の最も適切な意味を選んでください。', prompt: 'mitigate', choices: ['悪化させる', '移住する', '和らげる・軽減する', '模倣する'], answer: 2, explanation: '' }
+        ]
+      },
+      grammar: {
+        1: [
+          { id: 'g1_1', tag: '前置詞', instruction: '空所に入る最も適切な語句を選んでください。', prompt: 'I have lived in Tokyo ( &nbsp;&nbsp;&nbsp;&nbsp; ) five years.', choices: ['since', 'for', 'during', 'while'], answer: 1, explanation: '' },
+          { id: 'g1_2', tag: '不定詞', instruction: '空所に入る最も適切な語句を選んでください。', prompt: 'She decided ( &nbsp;&nbsp;&nbsp;&nbsp; ) abroad next year.', choices: ['study', 'studying', 'to study', 'studied'], answer: 2, explanation: '' },
+          { id: 'g1_3', tag: '助動詞', instruction: '空所に入る最も適切な語句を選んでください。', prompt: 'You ( &nbsp;&nbsp;&nbsp;&nbsp; ) not park your car in front of the gate.', choices: ['must', 'have', 'ought', 'need to'], answer: 0, explanation: '' }
+        ],
+        2: [
+          { id: 'g2_1', tag: '分詞', instruction: '空所に入る最も適切な語句を選んでください。', prompt: 'The bridge ( &nbsp;&nbsp;&nbsp;&nbsp; ) in 1995 is still used today.', choices: ['building', 'built', 'to build', 'was built'], answer: 1, explanation: '' },
+          { id: 'g2_2', tag: '関係副詞', instruction: '空所に入る最も適切な語句を選んでください。', prompt: 'This is the hotel ( &nbsp;&nbsp;&nbsp;&nbsp; ) we stayed last summer.', choices: ['which', 'that', 'where', 'what'], answer: 2, explanation: '' },
+          { id: 'g2_3', tag: '過去完了', instruction: '空所に入る最も適切な語句を選んでください。', prompt: 'By the time he arrived at the station, the train ( &nbsp;&nbsp;&nbsp;&nbsp; ) already left.', choices: ['has', 'had', 'was', 'did'], answer: 1, explanation: '' }
+        ],
+        3: [
+          { id: 'g3_1', tag: '仮定法', instruction: '空所に入る最も適切な語句を選んでください。', prompt: 'If I ( &nbsp;&nbsp;&nbsp;&nbsp; ) you, I would accept the job offer immediately.', choices: ['am', 'was been', 'were', 'had been'], answer: 2, explanation: '' },
+          { id: 'g3_2', tag: '分詞構文', instruction: '空所に入る最も適切な語句を選んでください。', prompt: '( &nbsp;&nbsp;&nbsp;&nbsp; ) from a distance, the island looks like a giant turtle.', choices: ['Seeing', 'Seen', 'Having seen', 'To see'], answer: 1, explanation: '' },
+          { id: 'g3_3', tag: '時制', instruction: '空所に入る最も適切な語句を選んでください。', prompt: 'I will call you as soon as I ( &nbsp;&nbsp;&nbsp;&nbsp; ) at the airport.', choices: ['arrive', 'will arrive', 'arrived', 'am arriving'], answer: 0, explanation: '' }
+        ],
+        4: [
+          { id: 'g4_1', tag: '関係代名詞', instruction: '空所に入る最も適切な語句を選んでください。', prompt: 'He has two sons, both of ( &nbsp;&nbsp;&nbsp;&nbsp; ) live in London.', choices: ['them', 'which', 'who', 'whom'], answer: 3, explanation: '' },
+          { id: 'g4_2', tag: '仮定法過去完了', instruction: '空所に入る最も適切な語句を選んでください。', prompt: 'If it ( &nbsp;&nbsp;&nbsp;&nbsp; ) for your timely advice, I would have failed the project.', choices: ['were not', 'had not been', 'is not', 'has not been'], answer: 1, explanation: '' },
+          { id: 'g4_3', tag: '使役・受動', instruction: '空所に入る最も適切な語句を選んでください。', prompt: 'She had her wallet ( &nbsp;&nbsp;&nbsp;&nbsp; ) on the crowded train this morning.', choices: ['steal', 'stealing', 'stole', 'stolen'], answer: 3, explanation: '' }
+        ],
+        5: [
+          { id: 'g5_1', tag: '倒置', instruction: '空所に入る最も適切な語句を選んでください。', prompt: 'Not only ( &nbsp;&nbsp;&nbsp;&nbsp; ) the exam, but she also got the highest score.', choices: ['she passed', 'did she pass', 'passed she', 'she did pass'], answer: 1, explanation: '' },
+          { id: 'g5_2', tag: '倒置', instruction: '空所に入る最も適切な語句を選んでください。', prompt: 'Little ( &nbsp;&nbsp;&nbsp;&nbsp; ) that the decision would completely change his life.', choices: ['he knew', 'knew he', 'did he know', 'he did know'], answer: 2, explanation: '' },
+          { id: 'g5_3', tag: '譲歩のas', instruction: '空所に入る最も適切な語句を選んでください。', prompt: 'Hard ( &nbsp;&nbsp;&nbsp;&nbsp; ) he tried, he could not solve the complex puzzle.', choices: ['as', 'although', 'even', 'despite'], answer: 0, explanation: '' }
+        ]
+      },
+      structure: {
+        1: [
+          { id: 's1_1', tag: '後置修飾', instruction: '下線部の文構造上の役割として最も適切なものを選んでください。', prompt: 'The boy <span class="underline decoration-cyan-400 decoration-2 underline-offset-4 text-emerald-300">playing soccer</span> in the park is my brother.', choices: ['主語 (The boy) を修飾する形容詞句', 'この文の述語動詞 (V)', '補語 (C) としての名詞句', '文全体を修飾する副詞句'], answer: 0, explanation: '' },
+          { id: 's1_2', tag: 'SVC構文', instruction: '下線部の文構造上の役割（SVOC）として最も適切なものを選んでください。', prompt: 'My dream is <span class="underline decoration-cyan-400 decoration-2 underline-offset-4 text-emerald-300">to become a doctor</span>.', choices: ['主語 (S)', '動詞 (V)', '目的語 (O)', '補語 (C)'], answer: 3, explanation: '' },
+          { id: 's1_3', tag: '動名詞主語', instruction: '次の英文の主語 (S) として最も適切なものを選んでください。', prompt: 'Reading books gives us a lot of knowledge.', choices: ['Reading', 'Reading books', 'us', 'a lot of knowledge'], answer: 1, explanation: '' }
+        ],
+        2: [
+          { id: 's2_1', tag: '形式目的語', instruction: '下線部の it が指す内容として最も適切なものを選んでください。', prompt: 'I found <span class="underline decoration-cyan-400 decoration-2 underline-offset-4 text-emerald-300">it</span> difficult to solve the math problem.', choices: ['difficult', 'the math problem', 'to solve the math problem', 'I found'], answer: 2, explanation: '' },
+          { id: 's2_2', tag: '同格のthat', instruction: '下線部の that 節の役割として最も適切なものを選んでください。', prompt: 'The news <span class="underline decoration-cyan-400 decoration-2 underline-offset-4 text-emerald-300">that he won the prize</span> surprised everyone.', choices: ['The news の内容を説明する同格節', '関係代名詞の目的格の節', 'surprised の目的語になる名詞節', '原因を表す副詞節'], answer: 0, explanation: '' },
+          { id: 's2_3', tag: '名詞節(what)', instruction: '次の英文の主語 (S) のかたまりとして最も適切なものを選んでください。', prompt: 'What matters most is not what you say, but what you do.', choices: ['What', 'What matters most', 'what you say', 'what you do'], answer: 1, explanation: '' }
+        ],
+        3: [
+          { id: 's3_1', tag: 'SV把握', instruction: '次の英文の主節の述語動詞 (V) として最も適切なものを選んでください。', prompt: 'The theory proposed by the scientist last year has gained wide support.', choices: ['proposed', 'gained', 'has gained', 'support'], answer: 2, explanation: '' },
+          { id: 's3_2', tag: '分詞構文', instruction: '下線部の文構造上の役割として最も適切なものを選んでください。', prompt: 'She sat on the bench, <span class="underline decoration-cyan-400 decoration-2 underline-offset-4 text-emerald-300">watching the children play</span>.', choices: ['the bench を修飾する形容詞句', '付帯状況を表す分詞構文（副詞句）', 'sat の目的語になる動名詞句', '主語 She の補語 (C)'], answer: 1, explanation: '' },
+          { id: 's3_3', tag: '主語の核', instruction: '下線部の動詞 remains の主語 (S) の核となる名詞はどれですか。', prompt: 'The reason why he left the company <span class="underline decoration-cyan-400 decoration-2 underline-offset-4 text-emerald-300">remains</span> unclear to all of us.', choices: ['The reason', 'why', 'he', 'the company'], answer: 0, explanation: '' }
+        ],
+        4: [
+          { id: 's4_1', tag: '連鎖関係詞', instruction: '下線部の文構造上の扱いとして最も適切なものを選んでください。', prompt: 'The problem which <span class="underline decoration-cyan-400 decoration-2 underline-offset-4 text-emerald-300">many experts believe</span> is urgent requires immediate action.', choices: ['主節の主語と動詞', '関係代名詞節内に挿入された節', 'requires の目的語になる節', '分詞構文の主語と動詞'], answer: 1, explanation: '' },
+          { id: 's4_2', tag: '強調構文', instruction: '次の英文の構文構造として最も適切なものを選んでください。', prompt: 'It was not until he lost his health <span class="underline decoration-cyan-400 decoration-2 underline-offset-4 text-emerald-300">that</span> he realized its true value.', choices: ['It を形式主語とする that 節構文', 'not until 節を強調する強調構文', 'health を先行詞とする関係代名詞構文', 'so ... that 構文の省略形'], answer: 1, explanation: '' },
+          { id: 's4_3', tag: 'SVCO倒置', instruction: '次の英文において、動詞 made の目的語 (O) はどれですか。', prompt: 'Advances in AI have made possible what was once considered science fiction.', choices: ['Advances in AI', 'possible', 'what was once considered science fiction', 'science fiction'], answer: 2, explanation: '' }
+        ],
+        5: [
+          { id: 's5_1', tag: '倒置構文', instruction: '次の倒置文の主語 (S) として最も適切なものを選んでください。', prompt: 'Among the factors influencing climate change <span class="underline decoration-cyan-400 decoration-2 underline-offset-4 text-emerald-300">are</span> deforestation and carbon emissions.', choices: ['Among the factors', 'the factors influencing climate change', 'climate change', 'deforestation and carbon emissions'], answer: 3, explanation: '' },
+          { id: 's5_2', tag: 'CVS倒置', instruction: '次の英文の補語 (C) として最も適切なものを選んでください。', prompt: 'No less important than acquiring knowledge <span class="underline decoration-cyan-400 decoration-2 underline-offset-4 text-emerald-300">is</span> the ability to question it.', choices: ['No less important than acquiring knowledge', 'acquiring knowledge', 'the ability to question it', 'to question it'], answer: 0, explanation: '' },
+          { id: 's5_3', tag: '挿入句', instruction: '下線部の文構造上の役割として最も適切なものを選んでください。', prompt: 'The manuscript, <span class="underline decoration-cyan-400 decoration-2 underline-offset-4 text-emerald-300">long thought to have been lost in the fire</span>, turned up in a private library.', choices: ['この文の述語動詞 (V) 句', 'The manuscript を補足説明する挿入（過去分詞句）', 'turned up の目的語 (O)', 'in a private library を修飾する副詞句'], answer: 1, explanation: '' }
+        ]
+      }
+    };
+
+    /**
+     * =========================================================================
+     * 2. 定数・アプリ状態管理
+     * =========================================================================
+     */
+    const CATEGORIES = [
+      { key: 'vocab', label: '単語', en: 'VOCABULARY', targetTime: 2.5, defaultInst: '次の英単語・表現の意味として最も適切なものを選んでください。' },
+      { key: 'grammar', label: '文法', en: 'GRAMMAR', targetTime: 7.0, defaultInst: '空所に入る、または文法的に最も適切なものを選んでください。' },
+      { key: 'structure', label: '文構造', en: 'STRUCTURE', targetTime: 11.0, defaultInst: '英文の構造・役割として最も適切なものを選んでください。' }
+    ];
+    const QUESTIONS_PER_CATEGORY = APP_CONFIG.QUESTIONS_PER_CATEGORY;
+    const TOTAL_QUESTIONS = CATEGORIES.length * QUESTIONS_PER_CATEGORY;
+
+    // 実際に使用する問題バンク（GAS読み込み成功時はスプレッドシートデータで上書き）
+    let activeQuestionBank = null;
+    let isUsingGAS = false;
+
+    let state = {
+      sessionId: '',
+      userName: '',
+      catIndex: 0,
+      qInCat: 0,
+      totalAnswered: 0,
+      currentLevel: 3,
+      usedIds: new Set(),
+      currentQuestion: null,
+      questionStartTime: 0,
+      timerInterval: null,
+      isLocked: false,
+      logs: [],
+      lastSummary: null
+    };
+
+    let radarChartInstance = null;
+    let trajectoryChartInstance = null;
+
+    /**
+     * =========================================================================
+     * 3. DOM要素取得
+     * =========================================================================
+     */
+    const screenStart = document.getElementById('screen-start');
+    const screenQuiz = document.getElementById('screen-quiz');
+    const screenResult = document.getElementById('screen-result');
+
+    const btnStart = document.getElementById('btn-start');
+    const btnStartLabel = document.getElementById('btn-start-label');
+    const btnRetry = document.getElementById('btn-retry');
+    const btnCopyCsv = document.getElementById('btn-copy-csv');
+    const btnShareParent = document.getElementById('btn-share-parent');
+    const btnResendLog = document.getElementById('btn-resend-log');
+    const inputUsername = document.getElementById('input-username');
+
+    const gasStatusDot = document.getElementById('gas-status-dot');
+    const gasStatusText = document.getElementById('gas-status-text');
+    const loadFallbackNote = document.getElementById('load-fallback-note');
+    const saveStatusBadge = document.getElementById('save-status-badge');
+
+    const badgeCategory = document.getElementById('badge-category');
+    const badgeLevel = document.getElementById('badge-level');
+    const timerDisplay = document.getElementById('timer-display');
+    const progressCurrent = document.getElementById('progress-current');
+    const progressBar = document.getElementById('progress-bar');
+
+    const questionInstruction = document.getElementById('question-instruction');
+    const questionPrompt = document.getElementById('question-prompt');
+    const choicesContainer = document.getElementById('choices-container');
+
+    const feedbackOverlay = document.getElementById('feedback-overlay');
+    const feedbackIcon = document.getElementById('feedback-icon');
+    const feedbackStatus = document.getElementById('feedback-status');
+    const feedbackLevelChange = document.getElementById('feedback-level-change');
+
+    /**
+     * =========================================================================
+     * 4. 初期化 & GASから問題取得 (GET)
+     * =========================================================================
+     */
+    async function initApp() {
+      document.getElementById('cta-plan').href = APP_CONFIG.CTA_PLAN_URL;
+      document.getElementById('cta-tutor').href = APP_CONFIG.CTA_TUTOR_URL;
+
+      await fetchQuestionsFromGAS();
+    }
+
+    function normalizeCategoryKey(raw) {
+      const s = String(raw || '').trim().toLowerCase();
+      if (s === 'vocab' || s === 'vocabulary' || s === '単語') return 'vocab';
+      if (s === 'grammar' || s === '文法') return 'grammar';
+      if (s === 'structure' || s === '文構造' || s === '構文') return 'structure';
+      return null;
+    }
+
+    async function fetchQuestionsFromGAS() {
+      try {
+        const res = await fetch(APP_CONFIG.GAS_URL, { method: 'GET', redirect: 'follow' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+
+        if (data.status !== 'ok' || !Array.isArray(data.questions) || data.questions.length === 0) {
+          throw new Error('問題データが0件、または形式が一致しません');
+        }
+
+        const bank = {
+          vocab: { 1: [], 2: [], 3: [], 4: [], 5: [] },
+          grammar: { 1: [], 2: [], 3: [], 4: [], 5: [] },
+          structure: { 1: [], 2: [], 3: [], 4: [], 5: [] }
+        };
+
+        let loadedCount = 0;
+        data.questions.forEach((q, idx) => {
+          const catKey = normalizeCategoryKey(q.category);
+          if (!catKey) return;
+          const level = Math.min(5, Math.max(1, Number(q.level) || 3));
+          const choices = Array.isArray(q.choices) ? q.choices.map(String) : [];
+          if (choices.length < 2) return;
+
+          const catMeta = CATEGORIES.find(c => c.key === catKey);
+          bank[catKey][level].push({
+            id: String(q.id || `${catKey}_${level}_${idx}`),
+            tag: String(q.tag || '一般'),
+            instruction: q.instruction ? String(q.instruction) : catMeta.defaultInst,
+            prompt: String(q.question || ''),
+            choices: choices,
+            answer: Number(q.answerIndex),
+            explanation: String(q.explanation || '')
+          });
+          loadedCount++;
+        });
+
+        if (loadedCount === 0) {
+          throw new Error('有効なカテゴリ（vocab/grammar/structure）の問題が見つかりませんでした');
+        }
+
+        activeQuestionBank = bank;
+        isUsingGAS = true;
+
+        gasStatusDot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+        gasStatusText.textContent = `スプレッドシート連携済（${loadedCount}問）`;
+        btnStart.disabled = false;
+        btnStartLabel.textContent = '診断テストを開始する';
+      } catch (err) {
+        console.error('GAS GET Error:', err);
+        activeQuestionBank = FALLBACK_QUESTION_BANK;
+        isUsingGAS = false;
+
+        gasStatusDot.className = 'w-2 h-2 rounded-full bg-amber-400';
+        gasStatusText.textContent = 'オフライン内蔵問題モード';
+        loadFallbackNote.textContent = `※スプレッドシートからの取得に失敗したため内蔵問題で起動しました（${err.message}）`;
+        loadFallbackNote.classList.remove('hidden');
+
+        btnStart.disabled = false;
+        btnStartLabel.textContent = '診断テストを開始する';
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 5. テスト進行・アダプティブロジック
+     * =========================================================================
+     */
+    function startQuiz() {
+      const nameVal = inputUsername.value.trim();
+      state = {
+        sessionId: 'sess_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8),
+        userName: nameVal || 'ゲスト受験生',
+        catIndex: 0,
+        qInCat: 0,
+        totalAnswered: 0,
+        currentLevel: 3,
+        usedIds: new Set(),
+        currentQuestion: null,
+        questionStartTime: 0,
+        timerInterval: null,
+        isLocked: false,
+        logs: [],
+        lastSummary: null
+      };
+
+      screenStart.classList.add('hidden');
+      screenResult.classList.add('hidden');
+      screenQuiz.classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      loadNextQuestion();
+    }
+
+    /**
+     * 希望レベルから未出題問題を抽出（不足時は最も近いレベルへ自動フォールバック）
+     */
+    function pickQuestion(catKey, targetLevel) {
+      const bankCat = activeQuestionBank[catKey];
+      const fallbackCat = FALLBACK_QUESTION_BANK[catKey];
+
+      // 1. まず指定レベルの未出題を探す
+      const exactUnused = (bankCat[targetLevel] || []).filter(q => !state.usedIds.has(q.id));
+      if (exactUnused.length > 0) {
+        const picked = exactUnused[Math.floor(Math.random() * exactUnused.length)];
+        state.usedIds.add(picked.id);
+        return { ...picked, actualLevel: targetLevel };
+      }
+
+      // 2. 同カテゴリ内の近いレベルから未出題を探す
+      const allUnusedInCat = [];
+      for (let lv = 1; lv <= 5; lv++) {
+        (bankCat[lv] || []).forEach(q => {
+          if (!state.usedIds.has(q.id)) {
+            allUnusedInCat.push({ ...q, actualLevel: lv, diff: Math.abs(lv - targetLevel) });
+          }
+        });
+      }
+      if (allUnusedInCat.length > 0) {
+        allUnusedInCat.sort((a, b) => a.diff - b.diff);
+        const minDiff = allUnusedInCat[0].diff;
+        const nearest = allUnusedInCat.filter(q => q.diff === minDiff);
+        const picked = nearest[Math.floor(Math.random() * nearest.length)];
+        state.usedIds.add(picked.id);
+        return picked;
+      }
+
+      // 3. スプレッドシート側にそのカテゴリの未出題が尽きた場合は内蔵バンクから補完
+      const fbPool = (fallbackCat[targetLevel] || []).filter(q => !state.usedIds.has(q.id));
+      const pool = fbPool.length > 0 ? fbPool : fallbackCat[targetLevel];
+      const picked = pool[Math.floor(Math.random() * pool.length)];
+      state.usedIds.add(picked.id);
+      return { ...picked, actualLevel: targetLevel };
+    }
+
+    function getLevelBadgeStyle(lv) {
+      const styles = {
+        1: 'bg-slate-700/60 border-slate-500/40 text-slate-200',
+        2: 'bg-sky-500/15 border-sky-500/40 text-sky-300',
+        3: 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300',
+        4: 'bg-amber-500/15 border-amber-500/40 text-amber-300',
+        5: 'bg-rose-500/15 border-rose-500/40 text-rose-300'
+      };
+      return styles[lv] || styles[3];
+    }
+
+    function loadNextQuestion() {
+      const cat = CATEGORIES[state.catIndex];
+      const q = pickQuestion(cat.key, state.currentLevel);
+      state.currentQuestion = q;
+      const displayLevel = q.actualLevel || state.currentLevel;
+      state.isLocked = false;
+
+      const qNum = state.totalAnswered + 1;
+      badgeCategory.textContent = `${cat.label} (${cat.en})`;
+      badgeLevel.textContent = `Lv.${displayLevel}`;
+      badgeLevel.className = `px-3 py-1 rounded-lg border text-xs font-mono font-bold transition-colors ${getLevelBadgeStyle(displayLevel)}`;
+
+      progressCurrent.textContent = qNum;
+      progressBar.style.width = `${(qNum / TOTAL_QUESTIONS) * 100}%`;
+
+      questionInstruction.textContent = q.instruction;
+      questionPrompt.innerHTML = q.prompt;
+
+      const labels = ['A', 'B', 'C', 'D'];
+      choicesContainer.innerHTML = '';
+      q.choices.forEach((choiceText, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className =
+          'w-full text-left p-4 rounded-2xl bg-navy-900/90 hover:bg-navy-800 border border-slate-700/70 hover:border-cyan-400/60 transition-all active:scale-[0.99] flex items-center gap-3.5 group';
+        btn.innerHTML = `
+          <span class="w-8 h-8 rounded-xl bg-navy-800 group-hover:bg-cyan-500/20 border border-slate-700 group-hover:border-cyan-400/50 text-slate-300 group-hover:text-cyan-300 font-mono text-sm font-bold flex items-center justify-center shrink-0 transition-colors">
+            ${labels[idx] || idx + 1}
+          </span>
+          <span class="choice-text text-sm sm:text-base font-medium text-slate-100 leading-snug"></span>
+        `;
+        btn.querySelector('.choice-text').textContent = choiceText;
+        btn.addEventListener('click', () => handleAnswer(idx));
+        choicesContainer.appendChild(btn);
+      });
+
+      startTimer();
+    }
+
+    function startTimer() {
+      stopTimer();
+      state.questionStartTime = performance.now();
+      timerDisplay.textContent = '0.0s';
+      state.timerInterval = setInterval(() => {
+        const elapsed = (performance.now() - state.questionStartTime) / 1000;
+        timerDisplay.textContent = `${elapsed.toFixed(1)}s`;
+      }, 100);
+    }
+
+    function stopTimer() {
+      if (state.timerInterval) {
+        clearInterval(state.timerInterval);
+        state.timerInterval = null;
+      }
+    }
+
+    function handleAnswer(selectedIdx) {
+      if (state.isLocked) return;
+      state.isLocked = true;
+      stopTimer();
+
+      const elapsedSec = Number(((performance.now() - state.questionStartTime) / 1000).toFixed(1));
+      const cat = CATEGORIES[state.catIndex];
+      const q = state.currentQuestion;
+      const isCorrect = selectedIdx === q.answer;
+      const actualLv = q.actualLevel || state.currentLevel;
+
+      const nextLevel = isCorrect
+        ? Math.min(5, actualLv + 1)
+        : Math.max(1, actualLv - 1);
+
+      state.logs.push({
+        qNumber: state.totalAnswered + 1,
+        id: q.id,
+        catKey: cat.key,
+        catLabel: cat.label,
+        tag: q.tag || '一般',
+        level: actualLv,
+        nextLevel: nextLevel,
+        isCorrect: isCorrect,
+        timeSec: elapsedSec
+      });
+
+      state.totalAnswered++;
+      state.qInCat++;
+
+      const isLastInCat = state.qInCat >= QUESTIONS_PER_CATEGORY;
+      showFeedback(isCorrect, actualLv, nextLevel, isLastInCat);
+
+      setTimeout(() => {
+        feedbackOverlay.classList.add('hidden');
+
+        if (state.totalAnswered >= TOTAL_QUESTIONS) {
+          renderResults();
+          postLogsToGAS();
+        } else if (isLastInCat) {
+          state.catIndex++;
+          state.qInCat = 0;
+          state.currentLevel = 3;
+          loadNextQuestion();
+        } else {
+          state.currentLevel = nextLevel;
+          loadNextQuestion();
+        }
+      }, 620);
+    }
+
+    function showFeedback(isCorrect, prevLv, nextLv, isLastInCat) {
+      if (isCorrect) {
+        feedbackIcon.className = 'w-16 h-16 rounded-2xl bg-emerald-500/20 border border-emerald-400/50 text-emerald-400 flex items-center justify-center mb-3';
+        feedbackIcon.innerHTML = `<svg class="w-9 h-9" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>`;
+        feedbackStatus.textContent = 'CORRECT!';
+        feedbackStatus.className = 'text-2xl font-extrabold tracking-wide mb-1.5 text-emerald-400';
+
+        if (isLastInCat) {
+          feedbackLevelChange.textContent = 'SECTION COMPLETE';
+          feedbackLevelChange.className = 'font-mono text-xs font-bold px-3 py-1 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-400/40';
+        } else if (nextLv > prevLv) {
+          feedbackLevelChange.textContent = `▲ LEVEL UP  Lv.${prevLv} → Lv.${nextLv}`;
+          feedbackLevelChange.className = 'font-mono text-xs font-bold px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/40';
+        } else {
+          feedbackLevelChange.textContent = `★ MAX LEVEL KEEP (Lv.5)`;
+          feedbackLevelChange.className = 'font-mono text-xs font-bold px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/40';
+        }
+      } else {
+        feedbackIcon.className = 'w-16 h-16 rounded-2xl bg-rose-500/20 border border-rose-400/50 text-rose-400 flex items-center justify-center mb-3';
+        feedbackIcon.innerHTML = `<svg class="w-9 h-9" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>`;
+        feedbackStatus.textContent = 'INCORRECT';
+        feedbackStatus.className = 'text-2xl font-extrabold tracking-wide mb-1.5 text-rose-400';
+
+        if (isLastInCat) {
+          feedbackLevelChange.textContent = 'SECTION COMPLETE';
+          feedbackLevelChange.className = 'font-mono text-xs font-bold px-3 py-1 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-400/40';
+        } else if (nextLv < prevLv) {
+          feedbackLevelChange.textContent = `▼ LEVEL DOWN  Lv.${prevLv} → Lv.${nextLv}`;
+          feedbackLevelChange.className = 'font-mono text-xs font-bold px-3 py-1 rounded-full bg-rose-500/20 text-rose-300 border border-rose-400/40';
+        } else {
+          feedbackLevelChange.textContent = `LEVEL STAY (Lv.1)`;
+          feedbackLevelChange.className = 'font-mono text-xs font-bold px-3 py-1 rounded-full bg-slate-700/60 text-slate-300 border border-slate-600';
+        }
+      }
+
+      feedbackOverlay.classList.remove('hidden');
+    }
+
+    /**
+     * =========================================================================
+     * 6. 回答ログ自動送信 (GAS POST)
+     * =========================================================================
+     */
+    async function postLogsToGAS() {
+      btnResendLog.classList.add('hidden');
+      saveStatusBadge.textContent = '回答ログを保存中...';
+      saveStatusBadge.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-navy-800 border border-slate-700 text-slate-300';
+
+      // 指定仕様どおりのJSONペイロードを構築
+      const payload = {
+        sessionId: state.sessionId,
+        userName: state.userName,
+        logs: state.logs.map(l => ({
+          id: l.id,
+          category: l.catKey,
+          level: l.level,
+          tag: l.tag,
+          isCorrect: l.isCorrect,
+          timeSec: l.timeSec
+        }))
+      };
+
+      try {
+        // GASのCORSプリフライト(OPTIONS)を回避するため text/plain で送信
+        const res = await fetch(APP_CONFIG.GAS_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload),
+          redirect: 'follow'
+        });
+
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+        saveStatusBadge.textContent = '回答ログ保存完了';
+        saveStatusBadge.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500/15 border border-emerald-500/40 text-emerald-300';
+      } catch (err) {
+        console.error('GAS POST Error:', err);
+        saveStatusBadge.textContent = 'ログ保存失敗';
+        saveStatusBadge.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-500/15 border border-rose-500/40 text-rose-300';
+        btnResendLog.classList.remove('hidden');
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 7. 統計集計・スコア算出・結果ダッシュボード描画
+     * =========================================================================
+     */
+    function calcCategoryMetrics(catKey) {
+      const catLogs = state.logs.filter(l => l.catKey === catKey);
+      const count = catLogs.length || 1;
+      const correctCount = catLogs.filter(l => l.isCorrect).length;
+      const accuracy = Math.round((correctCount / count) * 100);
+      const avgTime = Number((catLogs.reduce((acc, l) => acc + l.timeSec, 0) / count).toFixed(1));
+
+      const rawAvg = catLogs.reduce((acc, l) => acc + (l.isCorrect ? l.level + 0.5 : l.level - 0.5), 0) / count;
+      const estLevel = Number(Math.max(1.0, Math.min(5.0, ((rawAvg - 1.25) / 3.5) * 4.0 + 1.0)).toFixed(1));
+
+      const instantCount = catLogs.filter(l => l.isCorrect && l.timeSec <= 2.5).length;
+      const instantRate = Math.round((instantCount / count) * 100);
+
+      return { estLevel, accuracy, avgTime, instantRate, correctCount };
+    }
+
+    function calcSpeedScore() {
+      const scores = state.logs.map(l => {
+        const cat = CATEGORIES.find(c => c.key === l.catKey);
+        const target = cat.targetTime;
+        if (l.isCorrect) {
+          if (l.timeSec <= target) return 5.0;
+          const penalty = ((l.timeSec - target) / target) * 1.8;
+          return Math.max(1.8, 5.0 - penalty);
+        } else {
+          return l.timeSec <= target * 1.5 ? 2.0 : 1.2;
+        }
+      });
+      const avg = scores.reduce((a, b) => a + b, 0) / (scores.length || 1);
+      return Number(Math.max(1.0, Math.min(5.0, avg)).toFixed(1));
+    }
+
+    function getRankInfo(score) {
+      if (score >= 88) {
+        return { rank: 'S', color: 'text-emerald-400', summary: '難関大（早慶・旧帝大レベル）の過去問演習へ即座に移行できる極めて強固な基礎力です。処理速度と精読力のバランスが優秀です。' };
+      } else if (score >= 75) {
+        return { rank: 'A', color: 'text-cyan-400', summary: '国公立・MARCH上位と十分に戦える土台が完成しつつあります。あと1つ弱点領域を底上げするだけで偏差値が大きく跳ねます。' };
+      } else if (score >= 60) {
+        return { rank: 'B', color: 'text-sky-400', summary: '標準レベルの知識は身についていますが、難度が上がると精度または処理スピードが落ちる傾向があります。穴のピンポイント補強が有効です。' };
+      } else if (score >= 45) {
+        return { rank: 'C', color: 'text-amber-400', summary: '基礎領域に明確な抜け漏れが見られます。長文演習を増やす前に、以下のボトルネック領域を3ヶ月集中で潰すことが最短ルートです。' };
+      } else {
+        return { rank: 'D', color: 'text-rose-400', summary: '基礎の土台づくりが最優先のフェーズです。まずは基礎語彙の即答化と基本文法のフォーム矯正から着手しましょう。' };
+      }
+    }
+
+    function generateBottleneckReport(vocab, grammar, structure, speedScore) {
+      const areas = [
+        { key: 'vocab', name: '単語力（語彙）', lv: vocab.estLevel, time: vocab.avgTime },
+        { key: 'grammar', name: '文法力（ルール運用）', lv: grammar.estLevel, time: grammar.avgTime },
+        { key: 'structure', name: '文構造把握（SVOC精読）', lv: structure.estLevel, time: structure.avgTime }
+      ];
+      areas.sort((a, b) => a.lv - b.lv);
+      const weakest = areas[0];
+
+      if (weakest.lv >= 4.0 && speedScore < 3.5) {
+        return {
+          badge: '最優先課題：処理スピード（実戦アウトプット速度）',
+          analysis: `単語(Lv.${vocab.estLevel})・文法(Lv.${grammar.estLevel})・文構造(Lv.${structure.estLevel})はいずれも高水準ですが、処理スピード指標が ${speedScore} / 5.0 に留まっています。知識は十分にあるため、入試本番で「時間が足りない」状態に陥りやすいタイプです。`,
+          actions: [
+            '単語帳は「1語1秒以内」で即答できるまで反復し、脳のワーキングメモリを解放する。',
+            'SVOCの文構造把握を「返り読みせず前から語順通りに処理する」トレーニングへ移行する。',
+            'タイマー計測を取り入れ、1文・1パラグラフあたりの処理時間（WPM）を毎週データ記録する。'
+          ]
+        };
+      }
+
+      if (vocab.accuracy >= 75 && vocab.instantRate <= 50 && weakest.lv >= 2.8) {
+        return {
+          badge: `最優先課題：単語の瞬発力不足（即答率 ${vocab.instantRate}%）`,
+          analysis: `単語の正答率は ${vocab.accuracy}% ありますが、2.5秒以内の即答率が ${vocab.instantRate}%（平均 ${vocab.avgTime}秒）に落ち込んでいます。意味を思い出すのに数秒かかる単語は、長文読解の中では実質「使えない知識」となり、文構造を見失う最大の原因になります。`,
+          actions: [
+            '新しい単語帳に手を出さず、既習範囲の「意味が出るまで2秒以上かかる語」だけを抽出して潰す。',
+            '音声（オーバーラッピング）を併用し、視覚＋聴覚で0.5秒以内に意味が浮かぶ回路を作る。',
+            '週1回のスピードテストで「即答率90%以上」をクリア基準として設定する。'
+          ]
+        };
+      }
+
+      if (weakest.key === 'vocab') {
+        return {
+          badge: `最優先課題：語彙力の絶対量不足（到達 Lv.${vocab.estLevel}）`,
+          analysis: `3領域の中で単語（Lv.${vocab.estLevel} / 即答率 ${vocab.instantRate}%）が最も低い数値となっています。語彙が不足した状態で文法や長文を解いても、推測に脳のエネルギーを奪われ、学習効率が大幅に低下します。`,
+          actions: [
+            '最初の4週間は学習時間の50%を基礎〜標準語彙（1,200〜1,500語）の高速回転に全振りする。',
+            '「1日50語をじっくり」ではなく「1日200語を毎日5周」する高頻度接触へ勉強フォームを修正する。',
+            '単語の即答率が80%を超えたタイミングで、英文解釈・長文のボリュームを引き上げる。'
+          ]
+        };
+      }
+
+      if (weakest.key === 'grammar') {
+        return {
+          badge: `最優先課題：英文法ルールの抜け漏れ（到達 Lv.${grammar.estLevel}）`,
+          analysis: `文法領域（Lv.${grammar.estLevel} / 平均 ${grammar.avgTime}秒）がボトルネックになっています。単語の意味を繋ぎ合わせて「なんとなく読む」クセがついている可能性が高く、難関大の複雑な長文や正誤・英作文で失点しやすい状態です。`,
+          actions: [
+            '時制・準動詞（不定詞/分詞）・関係詞・仮定法の「読解に直結する4大単元」を最優先で総復習する。',
+            '4択問題を解く際は「なぜ他の3つが誤りなのか」を言語化（根拠説明）できる状態まで落とし込む。',
+            '単元別の正答率をシートで可視化し、正答率70%未満の単元だけをピンポイントで反復する。'
+          ]
+        };
+      }
+
+      if (weakest.lv >= 4.2 && speedScore >= 3.5) {
+        return {
+          badge: '診断ステータス：基礎完全クリア（応用・過去問フェーズへ）',
+          analysis: `単語(Lv.${vocab.estLevel})・文法(Lv.${grammar.estLevel})・文構造(Lv.${structure.estLevel})・スピード(${speedScore})のすべてが高水準で揃っています。基礎に致命的な穴はないため、志望校の出題形式に特化した実戦演習へシフトすべき段階です。`,
+          actions: [
+            '志望校の過去問を1年分タイム計測付きで解き、大問別の失点原因（語彙・精読・設問処理）を分解する。',
+            '抽象度の高い評論文や倒置・挿入を含む長文を題材に、パラグラフリーディングの精度を高める。',
+            '基礎メンテナンスとして、高難度語彙（Lv.5帯）の即答チェックのみ週1回継続する。'
+          ]
+        };
+      }
+
+      return {
+        badge: `最優先課題：文構造の把握・SVOC精読力（到達 Lv.${structure.estLevel}）`,
+        analysis: `文構造把握（Lv.${structure.estLevel} / 平均 ${structure.avgTime}秒）が足を引っ張っています。単語や文法の知識はあっても、「どこまでが主語(S)で、どれが述語動詞(V)か」を瞬時に見抜けないため、1文が長くなると意味を取り違えるパターンです。`,
+        actions: [
+          '毎日3〜5文の短い難文を使い、S・V・O・Cと修飾の矢印（カッコ付け）を正確に振る精読トレーニングを行う。',
+          '特に「名詞句・分詞の後置修飾」「同格のthat」「倒置・挿入」のパターンを重点的にフォーム矯正する。',
+          '構造が正確に取れた英文を10回音読し、SVOCの骨格を頭からそのまま理解できるスピードまで引き上げる。'
+        ]
+      };
+    }
+
+    function renderResults() {
+      screenQuiz.classList.add('hidden');
+      screenResult.classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      const vocab = calcCategoryMetrics('vocab');
+      const grammar = calcCategoryMetrics('grammar');
+      const structure = calcCategoryMetrics('structure');
+      const speedScore = calcSpeedScore();
+
+      const weighted = vocab.estLevel * 0.3 + grammar.estLevel * 0.3 + structure.estLevel * 0.3 + speedScore * 0.1;
+      const totalScore = Math.round((weighted / 5.0) * 100);
+      const rankInfo = getRankInfo(totalScore);
+      const report = generateBottleneckReport(vocab, grammar, structure, speedScore);
+
+      state.lastSummary = { vocab, grammar, structure, speedScore, totalScore, rankInfo, report };
+
+      document.getElementById('result-title').textContent = `${state.userName} さんの英語基礎力 診断結果`;
+      const rankEl = document.getElementById('result-rank');
+      rankEl.textContent = rankInfo.rank;
+      rankEl.className = `text-4xl sm:text-5xl font-black font-mono leading-none ${rankInfo.color}`;
+      document.getElementById('result-score').textContent = totalScore;
+      document.getElementById('result-summary-text').textContent = rankInfo.summary;
+
+      document.getElementById('card-vocab-lv').textContent = `Lv.${vocab.estLevel.toFixed(1)}`;
+      document.getElementById('card-vocab-acc').textContent = `${vocab.accuracy}%`;
+      document.getElementById('card-vocab-time').textContent = `${vocab.avgTime.toFixed(1)}s`;
+      document.getElementById('card-vocab-instant').textContent = `${vocab.instantRate}%`;
+
+      document.getElementById('card-grammar-lv').textContent = `Lv.${grammar.estLevel.toFixed(1)}`;
+      document.getElementById('card-grammar-acc').textContent = `${grammar.accuracy}%`;
+      document.getElementById('card-grammar-time').textContent = `${grammar.avgTime.toFixed(1)}s`;
+
+      document.getElementById('card-structure-lv').textContent = `Lv.${structure.estLevel.toFixed(1)}`;
+      document.getElementById('card-structure-acc').textContent = `${structure.accuracy}%`;
+      document.getElementById('card-structure-time').textContent = `${structure.avgTime.toFixed(1)}s`;
+
+      document.getElementById('bottleneck-badge').textContent = report.badge;
+      document.getElementById('bottleneck-analysis').textContent = report.analysis;
+      const actionsUl = document.getElementById('bottleneck-actions');
+      actionsUl.innerHTML = '';
+      report.actions.forEach(act => {
+        const li = document.createElement('li');
+        li.textContent = act;
+        actionsUl.appendChild(li);
+      });
+
+      const tbody = document.getElementById('log-table-body');
+      tbody.innerHTML = '';
+      state.logs.forEach(log => {
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-navy-900/50';
+        tr.innerHTML = `
+          <td class="px-3 py-2 text-slate-400">Q${log.qNumber}</td>
+          <td class="px-3 py-2 text-slate-200">${log.catLabel}</td>
+          <td class="px-3 py-2 text-slate-400">${escapeHtml(log.tag)}</td>
+          <td class="px-3 py-2 text-cyan-300">Lv.${log.level}</td>
+          <td class="px-3 py-2">
+            <span class="px-2 py-0.5 rounded text-[11px] font-bold ${log.isCorrect ? 'bg-emerald-500/15 text-emerald-400' : 'bg-rose-500/15 text-rose-400'}">
+              ${log.isCorrect ? '正解' : '不正解'}
+            </span>
+          </td>
+          <td class="px-3 py-2 text-right text-slate-300">${log.timeSec.toFixed(1)}s</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      renderCharts(vocab.estLevel, grammar.estLevel, structure.estLevel, speedScore);
+    }
+
+    function renderCharts(vocabLv, grammarLv, structureLv, speedScore) {
+      if (radarChartInstance) radarChartInstance.destroy();
+      if (trajectoryChartInstance) trajectoryChartInstance.destroy();
+
+      const radarCtx = document.getElementById('chart-radar').getContext('2d');
+      radarChartInstance = new Chart(radarCtx, {
+        type: 'radar',
+        data: {
+          labels: ['単語力', '文法力', '文構造把握', '処理スピード'],
+          datasets: [{
+            label: '診断スコア',
+            data: [vocabLv, grammarLv, structureLv, speedScore],
+            backgroundColor: 'rgba(16, 185, 129, 0.22)',
+            borderColor: '#34D399',
+            borderWidth: 2.5,
+            pointBackgroundColor: '#06B6D4',
+            pointBorderColor: '#0B1120',
+            pointBorderWidth: 2,
+            pointRadius: 5
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            r: {
+              min: 0,
+              max: 5,
+              ticks: { stepSize: 1, color: '#64748B', backdropColor: 'transparent', font: { family: 'JetBrains Mono', size: 10 } },
+              grid: { color: 'rgba(148, 163, 184, 0.15)' },
+              angleLines: { color: 'rgba(148, 163, 184, 0.15)' },
+              pointLabels: { color: '#E2E8F0', font: { family: 'Noto Sans JP', size: 12, weight: '700' } }
+            }
+          },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: '#0B1120',
+              borderColor: '#334155',
+              borderWidth: 1,
+              titleColor: '#F8FAFC',
+              bodyColor: '#34D399',
+              callbacks: { label: ctx => ` 評価: ${ctx.raw} / 5.0` }
+            }
+          }
+        }
+      });
+
+      const trajCtx = document.getElementById('chart-trajectory').getContext('2d');
+      trajectoryChartInstance = new Chart(trajCtx, {
+        type: 'line',
+        data: {
+          labels: state.logs.map(l => `Q${l.qNumber}`),
+          datasets: [{
+            label: '出題レベル',
+            data: state.logs.map(l => l.level),
+            borderColor: '#22D3EE',
+            backgroundColor: 'rgba(34, 211, 238, 0.10)',
+            fill: true,
+            tension: 0.25,
+            borderWidth: 2.5,
+            pointBackgroundColor: state.logs.map(l => (l.isCorrect ? '#34D399' : '#FB7185')),
+            pointBorderColor: '#0B1120',
+            pointBorderWidth: 2,
+            pointRadius: 6,
+            pointHoverRadius: 8
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            y: {
+              min: 1,
+              max: 5,
+              ticks: { stepSize: 1, color: '#94A3B8', font: { family: 'JetBrains Mono', size: 11 }, callback: val => `Lv.${val}` },
+              grid: { color: 'rgba(148, 163, 184, 0.12)' }
+            },
+            x: {
+              ticks: { color: '#94A3B8', font: { family: 'JetBrains Mono', size: 11 } },
+              grid: { display: false }
+            }
+          },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: '#0B1120',
+              borderColor: '#334155',
+              borderWidth: 1,
+              titleColor: '#F8FAFC',
+              callbacks: {
+                title: items => {
+                  const log = state.logs[items[0].dataIndex];
+                  return `Q${log.qNumber} [${log.catLabel} / ${log.tag}]`;
+                },
+                label: item => {
+                  const log = state.logs[item.dataIndex];
+                  return [
+                    ` 難易度: Lv.${log.level}`,
+                    ` 結果: ${log.isCorrect ? '正解' : '不正解'}`,
+                    ` 回答時間: ${log.timeSec.toFixed(1)}秒`
+                  ];
+                }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    /**
+     * =========================================================================
+     * 8. 保護者共有・CSVコピー・ユーティリティ
+     * =========================================================================
+     */
+    async function shareToParent() {
+      if (!state.lastSummary) return;
+      const { vocab, grammar, structure, speedScore, totalScore, rankInfo, report } = state.lastSummary;
+
+      const text = [
+        `【ENG-METRICS 英語基礎力診断レポート】`,
+        `受験者：${state.userName}`,
+        `総合判定：RANK ${rankInfo.rank}（${totalScore} / 100点）`,
+        `・単語：Lv.${vocab.estLevel.toFixed(1)}（正答率${vocab.accuracy}% / 即答率${vocab.instantRate}%）`,
+        `・文法：Lv.${grammar.estLevel.toFixed(1)}（正答率${grammar.accuracy}% / 平均${grammar.avgTime}秒）`,
+        `・文構造：Lv.${structure.estLevel.toFixed(1)}（正答率${structure.accuracy}% / 平均${structure.avgTime}秒）`,
+        `・処理スピード：${speedScore} / 5.0`,
+        ``,
+        `${report.badge}`,
+        `診断URL：${location.href}`
+      ].join('\n');
+
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: '英語基礎力診断レポート', text });
+          return;
+        } catch (_) {}
+      }
+
+      copyTextFallback(text, '保護者共有用テキストをコピーしました（LINE等に貼り付けできます）');
+    }
+
+    function copyCsvToClipboard() {
+      const header = '問題番号,問題ID,カテゴリ,単元タグ,難易度,正誤,回答時間(秒)';
+      const rows = state.logs.map(l =>
+        `${l.qNumber},${l.id},${l.catLabel},${l.tag},Lv.${l.level},${l.isCorrect ? '正解' : '不正解'},${l.timeSec.toFixed(1)}`
+      );
+      const csvText = [header, ...rows].join('\n');
+
+      copyTextFallback(csvText, 'CSVデータをクリップボードにコピーしました');
+      const btnText = document.getElementById('btn-copy-csv-text');
+      const original = btnText.textContent;
+      btnText.textContent = 'コピー完了！';
+      setTimeout(() => { btnText.textContent = original; }, 2000);
+    }
+
+    function copyTextFallback(text, successMsg) {
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text)
+          .then(() => showToast(successMsg))
+          .catch(() => legacyCopy(text, successMsg));
+      } else {
+        legacyCopy(text, successMsg);
+      }
+    }
+
+    function legacyCopy(text, successMsg) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg);
+      } catch (err) {
+        showToast('コピーに失敗しました');
+      } finally {
+        document.body.removeChild(textarea);
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.remove('opacity-0', 'translate-y-2');
+      toast.classList.add('opacity-100', 'translate-y-0');
+      setTimeout(() => {
+        toast.classList.remove('opacity-100', 'translate-y-0');
+        toast.classList.add('opacity-0', 'translate-y-2');
+      }, 2600);
+    }
+
+    /**
+     * =========================================================================
+     * 9. イベント登録 & 起動
+     * =========================================================================
+     */
+    btnStart.addEventListener('click', startQuiz);
+    btnRetry.addEventListener('click', startQuiz);
+    btnCopyCsv.addEventListener('click', copyCsvToClipboard);
+    btnShareParent.addEventListener('click', shareToParent);
+    btnResendLog.addEventListener('click', postLogsToGAS);
+
+    initApp();
+  </script>
+</body>
+</html>
